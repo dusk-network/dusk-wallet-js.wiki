@@ -98,7 +98,7 @@ let wallet = new Wallet(wasmExports, seed); // construct the wallet instance
 let psk = wallet.getPsks()[0]; // get the first psk 
 
 // sync the wallet with the notes
-wallet.sync();
+await wallet.sync();
 
 wallet.getBalance(psk, (balance) => {
   console.log(balance); // 100000000000
@@ -118,4 +118,4 @@ and the amount user wants to send.
 let from = wallet.getPsks()[0]; // The sender is the first public spend key
 let to = wallet.getPsks()[1]; // The receiver is the second public spend key so we are send dusk to the second address from the first address
 
-wallet.transfer(from, to, amount);
+await wallet.transfer(from, to, amount);
