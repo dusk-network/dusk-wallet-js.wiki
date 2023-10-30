@@ -1,0 +1,121 @@
+Welcome to the dusk-wallet-js wiki!
+
+This is a guide on how to use the wallet-js library. Read this and you will understand how to use this library and what it does.
+
+This wallet library is calling functions written in rust, we have to load the wasm library which have those callable rust functions, 
+first we load the wasm file which is just [Wallet-core](https://github.com/dusk-network/wallet-core)
+
+```js
+const { instance } = await WebAssembly.instantiateStreaming(
+  fetch("../assets/dusk-wallet-core-0.21.0.wasm")
+);
+
+let wasmExports = instance.exports;
+```
+
+# Mnemonic phrase
+
+The mnemonic phrase is a unique list of words that identifies a wallet, eg. `cat dog mountain tree ..`. A user will enter 
+a mnemonic phrase if they want to load an existing wallet or they will be assigned one (randomly generated mnemonic) when they 
+create a wallet.
+
+### Random mnemonic
+
+To generate a random mnemonic when a user signs up, call the exported function `generateRandomMnemonic`
+```js
+import { generateRandomMnemonic } from "../dist/wallet.js"; // import our library and the function
+
+let mnemonic = generateRandomMnemonic(wasmExports); 
+
+console.log(mnemonic); // "shadow believe property scissors enjoy camera..."
+```
+
+### Seed generation
+
+Then ask for a **strong** passphrase/password, pass the passphrase string to the `getSeedFromMnemonic` function with the randomly generated mnemonic.
+
+```js
+import { getSeedFromMnemonic } from "../dist/wallet.js"; // import our library and the function
+
+let seed = getSeedFromMnemonic(wasmExports, mnemonic, password);
+
+console.log(seed); // Uint8Array(64)
+```
+
+The `seed` is **the wallet**. It allows us to identify the wallet. 
+
+### Restore old wallet
+
+To restore an existing wallet with the mnemonic phrase input, perform basic sanitizing on the input string.
+
+Then take the sanitized input and ask for the password and just call the function you called for [seed generation](#seed-generation)
+
+# Creating the wallet instance
+
+To create the wallet instance, we need the `wasmExport` and the `seed`
+
+```js
+import { Wallet } from "../dist/wallet.js";
+
+let wallet = new Wallet(wasmExports, seed);
+```
+
+# Syncing
+
+Syncing is easy, to sync just call `wallet.sync()` and it will sync and take care of the database. There's two ways we can call this function.
+
+- Call it periodically in the background every 2-3 minute and have this kind of this "live update" to the balance
+- Call it every time you do a transfer/stake/unstake/withdraw/stake-allow request.
+
+And have a refresh button for the user to click it for syncing. 
+
+***You need to be synced before calling `transfer/stake/unstake/withdraw/stake-allow` to have the latest data in the database.***
+
+# Public spend keys 
+
+Right now wallet-core can only generate up to [24 spend keys for a seed](https://github.com/dusk-network/wallet-core/blob/main/src/lib.rs#L21) 
+
+To generate them call
+
+```js
+
+let wallet = new Wallet(wasmExports, seed);
+let psks = wallet.getPsks(); 
+
+console.log(psks); // ["4ZH3oyfTuMHyWD1Rp4e7QKp5yK6wLrWvxHneufAiYBAjvereFvfjtDvTbBcZN5ZCsaoMo49s1LKPTwGpowik6QJG", "4K28gq2ZqwqvHkpvNMKET6NycFXcJcqscSYhnBV6iJZcx4qW3LUyXhNKM8KUEMQfFUKsQVDVJL8uGEg4Q7be1465", .. ]
+```
+
+**It's the job of the user of the library to display those public spend keys clearly to the user. Each public spend key has its own balance.**
+
+Once you have a way to keep track of these keys, and want to calculate balance of those public spend keys or transfer/stake/unstake/withdraw with them then keep reading.
+
+# Balance
+
+To calculate the balance of a public spend key, make sure you are synced first by calling `Wallet.sync()` then
+
+```js
+let wallet = new Wallet(wasmExports, seed); // construct the wallet instance
+let psk = wallet.getPsks()[0]; // get the first psk 
+
+// sync the wallet with the notes
+wallet.sync();
+
+wallet.getBalance(psk, (balance) => {
+  console.log(balance); // 100000000000
+));
+```
+# Transfer
+
+To transfer dusk from one public spend key to another public spend key, you have to keep track of two public spend keys
+
+1. The public spend key you are sending the money from.
+2. The public spend key you are sending the money to.
+
+and the amount user wants to send.
+
+```js
+
+let from = wallet.getPsks()[0]; // The sender is the first public spend key
+let to = wallet.getPsks()[1]; // The receiver is the second public spend key so we are send dusk to the second address from the first address
+
+wallet.transfer(from, to, amount);
