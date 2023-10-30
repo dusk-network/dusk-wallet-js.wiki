@@ -69,7 +69,7 @@ Syncing is easy, to sync just call `wallet.sync()` and it will sync and take car
 
 And have a refresh button for the user to click it for syncing. 
 
-***You need to be synced before calling `transfer/stake/unstake/withdraw/stake-allow` to have the latest data in the database.***
+***You need to be synced before calling `balance/transfer/stake/unstake/withdraw/stake-allow` to have the latest data in the database.***
 
 # Public spend keys 
 
