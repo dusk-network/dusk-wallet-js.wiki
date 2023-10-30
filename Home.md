@@ -30,9 +30,9 @@ let mnemonic = generateRandomMnemonic(wasmExports);
 console.log(mnemonic); // "shadow believe property scissors enjoy camera..."
 ```
 
-### Seed generation
+### Seed generation (Unlock the wallet)
 
-Then ask for a **strong** passphrase/password, pass the passphrase string to the `getSeedFromMnemonic` function with the randomly generated mnemonic.
+Ask for a **strong** passphrase/password then pass the string to the `getSeedFromMnemonic` function with the mnemonic.
 
 ```js
 import { getSeedFromMnemonic } from "../dist/wallet.js"; // import our library and the function
@@ -42,7 +42,7 @@ let seed = getSeedFromMnemonic(wasmExports, mnemonic, password);
 console.log(seed); // Uint8Array(64)
 ```
 
-The `seed` is **the wallet**. It allows us to identify the wallet. 
+The `seed` is **the wallet**. It allows us to identify the wallet. Its the first step in creating the wallet.
 
 ### Restore old wallet
 
