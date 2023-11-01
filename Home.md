@@ -100,7 +100,7 @@ let psk = wallet.getPsks()[0]; // get the first psk
 // sync the wallet with the notes
 await wallet.sync();
 
-wallet.getBalance(psk, (balance) => {
+await wallet.getBalance(psk, (balance) => {
   console.log(balance); // 100000000000
 ));
 ```
