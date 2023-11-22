@@ -168,6 +168,7 @@ let from = wallet.getPsks()[0]; // The sender is the first public spend key
 let to = wallet.getPsks()[1]; // The receiver is the second public spend key so we are send dusk to the second address from the first address
 
 await wallet.transfer(from, to, amount);
+```
 
 # stake-allow
 
@@ -190,5 +191,6 @@ Get the info if the user has staked or not or if they are allowed to stake at al
 ```js
 console.log(await wallet.stakeInfo(psks[2]));
 ```
+
 if `has_key` is true and `has_staked` is false then they are allowed to stake but haven't staked yet
 if `has_key` is false then they are not allowed to stake
