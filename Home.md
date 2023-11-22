@@ -5,12 +5,61 @@ This is a guide on how to use the wallet-js library. Read this and you will unde
 This wallet library is calling functions written in rust, we have to load the wasm library which have those callable rust functions, 
 first we load the wasm file which is just [Wallet-core](https://github.com/dusk-network/wallet-core)
 
+
 ```js
 const { instance } = await WebAssembly.instantiateStreaming(
   fetch("../assets/dusk-wallet-core-0.21.0.wasm")
 );
 
 let wasmExports = instance.exports;
+```
+
+# Loading the wasm 
+
+example package.json
+```json
+{
+  "name": "vite-project",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "postinstall": "cp ./node_modules/@dusk-network/dusk-wallet-core/dusk_wallet_core_bg.wasm ./assets/dusk_wallet_core_bg.wasm"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "@dusk-network/dusk-wallet-js": "0.1.2",
+    "@dusk-network/dusk-wallet-core": "0.21.0"
+  }
+}
+```
+
+Note the postinstall script, we are treating the wasm as any regular asset, this will make sure you are always using the latest wasm
+
+Import it like
+```js
+import { Wallet } from "@dusk-network/dusk-wallet-js";
+import wasm from "./assets/dusk_wallet_core_bg.wasm?init";
+```
+You should see this in your console
+
+<img width="780" alt="Screenshot 2023-11-22 at 3 39 04 pm" src="https://github.com/dusk-network/dusk-wallet-js/assets/41485688/4bb7e28e-f1b4-432b-a44b-e9583fd04503">
+
+Define env variables with a vite.config.ts file
+
+```ts
+import { defineConfig } from "vite";
+// ...
+export default defineConfig({
+  // ...
+  define: {
+    "process.env": {},
+  },
+});
+
 ```
 
 # Mnemonic phrase
@@ -119,3 +168,27 @@ let from = wallet.getPsks()[0]; // The sender is the first public spend key
 let to = wallet.getPsks()[1]; // The receiver is the second public spend key so we are send dusk to the second address from the first address
 
 await wallet.transfer(from, to, amount);
+
+# stake-allow
+
+If you want a key to be allowed to be staked then before staking with the key, this transction needs to be executed
+
+```js
+wallet.stakeAllow(psks[2])
+````
+
+# unstake 
+Undo the stake operation
+
+```js
+wallet.unstake(psks[2])
+```
+
+# stake info
+
+Get the info if the user has staked or not or if they are allowed to stake at all
+```js
+console.log(await wallet.stakeInfo(psks[2]));
+```
+if `has_key` is true and `has_staked` is false then they are allowed to stake but haven't staked yet
+if `has_key` is false then they are not allowed to stake
