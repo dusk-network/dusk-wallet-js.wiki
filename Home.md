@@ -62,6 +62,25 @@ export default defineConfig({
 
 ```
 
+Using the fetch api, if the above doesn't work, use the fetch api with the following import
+
+```js
+const importObject = {
+  env: {
+    panic: function () {
+      console.log("panic detected, not good");
+    },
+  },
+};
+
+fetch("./assets/dusk_wallet_core_bg.wasm?init")
+  .then((response) => response.arrayBuffer())
+  .then((bytes) => WebAssembly.instantiate(bytes, importObject))
+  .then((results) => {
+    console.log("loaded");
+  });
+```
+
 # Mnemonic phrase
 
 The mnemonic phrase is a unique list of words that identifies a wallet, eg. `cat dog mountain tree ..`. A user will enter 
