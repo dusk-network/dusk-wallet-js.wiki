@@ -231,6 +231,14 @@ console.log(await wallet.stakeInfo(psks[2])); // { has_key: true, has_staked: fa
 if `has_key` is true and `has_staked` is false then they are allowed to stake but haven't staked yet
 if `has_key` is false then they are not allowed to stake
 
+# withdraw-reward
+
+```js
+await wallet.sync().then(() => {
+   await wallet.withdrawReward(psks[0]);
+});
+```
+
 # Transaction history
 
 To obtain transaction history for a given public spend key, call `wallet.history(psk[0])` 
