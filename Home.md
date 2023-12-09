@@ -193,9 +193,18 @@ await wallet.sync().then(() => {
       console.log("transfer completed");
    ));
 });
+```
 
+# stake
 
+Before staking, the user should have balance above 1000+ so you must transfer before
 
+```
+await wallet.sync().then(() => {
+   await wallet.stake(psks[1], 2000).then(() => {
+      console.log("stake completed");
+   ));
+});
 ```
 
 # stake-allow
