@@ -83,13 +83,15 @@ fetch("./assets/dusk_wallet_core_bg.wasm?init")
 
 # Mnemonic phrase
 
+The user of the library only need to pass strings and the library will handle it for them, they don't need to use any crypto primitives
+
 The mnemonic phrase is a unique list of words that identifies a wallet, eg. `cat dog mountain tree ..`. A user will enter 
 a mnemonic phrase if they want to load an existing wallet or they will be assigned one (randomly generated mnemonic) when they 
 create a wallet.
 
 ### Random mnemonic
 
-To generate a random mnemonic when a user signs up, call the exported function `generateRandomMnemonic`
+To generate a random mnemonic when a user wants to create a new wallet call the exported function `generateRandomMnemonic`
 ```js
 import { generateRandomMnemonic } from "../dist/wallet.js"; // import our library and the function
 
@@ -100,7 +102,7 @@ console.log(mnemonic); // "shadow believe property scissors enjoy camera..."
 
 ### Seed generation (Unlock the wallet)
 
-Ask for a **strong** passphrase/password then pass the string to the `getSeedFromMnemonic` function with the mnemonic.
+Ask for a **strong** passphrase/password then pass the string to the `getSeedFromMnemonic` function with the mnemonic string.
 
 ```js
 import { getSeedFromMnemonic } from "../dist/wallet.js"; // import our library and the function
@@ -150,7 +152,7 @@ To generate them call
 let wallet = new Wallet(wasmExports, seed);
 let psks = wallet.getPsks(); 
 
-console.log(psks); // ["4ZH3oyfTuMHyWD1Rp4e7QKp5yK6wLrWvxHneufAiYBAjvereFvfjtDvTbBcZN5ZCsaoMo49s1LKPTwGpowik6QJG", "4K28gq2ZqwqvHkpvNMKET6NycFXcJcqscSYhnBV6iJZcx4qW3LUyXhNKM8KUEMQfFUKsQVDVJL8uGEg4Q7be1465", .. ]
+console.log(psks); // ["4ZH3oyfTuMHyWD1Rp4e7QKp5yK6wLrWvxHneufAiYBAjvereFvfjtDvTbBcZN5ZCsaoMo49s1LKPTwGpowik6QJG", "4K28gq2ZqwqvHkpvNMKET6NycFXcJcqscSYhnBV6iJZcx4qW3LUyXhNKM8KUEMQfFUKsQVDVJL8uGEg4Q7be1465", .. 22 more keys]
 ```
 
 **It's the job of the user of the library to display those public spend keys clearly to the user. Each public spend key has its own balance.**
@@ -166,11 +168,11 @@ let wallet = new Wallet(wasmExports, seed); // construct the wallet instance
 let psk = wallet.getPsks()[0]; // get the first psk 
 
 // sync the wallet with the notes
-await wallet.sync();
-
-await wallet.getBalance(psk, (balance) => {
-  console.log(balance); // 100000000000
-));
+await wallet.sync().then(() => {
+   await wallet.getBalance(psk, (balance) => {
+      console.log(balance); // 100000
+   ));
+});
 ```
 # Transfer
 
@@ -186,30 +188,58 @@ and the amount user wants to send.
 let from = wallet.getPsks()[0]; // The sender is the first public spend key
 let to = wallet.getPsks()[1]; // The receiver is the second public spend key so we are send dusk to the second address from the first address
 
-await wallet.transfer(from, to, amount);
+await wallet.sync().then(() => {
+   await wallet.transfer(from, to, amount).then(() => {
+      console.log("transfer completed");
+   ));
+});
+
+
+
 ```
 
 # stake-allow
 
 If you want a key to be allowed to be staked then before staking with the key, this transction needs to be executed
 
+**NOTE: You don't need to add support for stake-allow as it will be removed in mainnet**
+
 ```js
-wallet.stakeAllow(psks[2])
+await wallet.sync().then(() => {
+   await wallet.stakeAllow(psks[2]).then(() => {
+      console.log("Stake allowed");
+   });
+});
 ````
 
 # unstake 
 Undo the stake operation
 
 ```js
-wallet.unstake(psks[2])
+await wallet.sync().then(() => {
+   wallet.unstake(psks[2]).then(() => { console.log("Stake allowed") });
+});
 ```
 
 # stake info
 
 Get the info if the user has staked or not or if they are allowed to stake at all
 ```js
-console.log(await wallet.stakeInfo(psks[2]));
+console.log(await wallet.stakeInfo(psks[2])); // { has_key: true, has_staked: false ... } 
 ```
 
 if `has_key` is true and `has_staked` is false then they are allowed to stake but haven't staked yet
 if `has_key` is false then they are not allowed to stake
+
+# Transaction history
+
+To obtain transaction history for a given public spend key, call `wallet.history(psk[0])` 
+
+```js
+await wallet.sync().then(async () => {
+      await wallet.history(psks[0], (history) => {
+           console.log(history); // [{ amount: -4000.001, block_height: 15, direction: "Out", fee: 1000000, id: "0x08f51398ac5abcfd1cb2ee32c9f67d77e3b22c942fa46e1fcc4c69193dd987f3" }, ...]
+      });
+});
+```
+
