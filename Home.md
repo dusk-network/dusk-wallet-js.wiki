@@ -91,7 +91,8 @@ create a wallet.
 
 ### Random mnemonic
 
-To generate a random mnemonic when a user wants to create a new wallet call the exported function `generateRandomMnemonic`
+To generate a random mnemonic when a user wants to create a new wallet call the exported function [`generateRandomMnemonic`](https://dusk-network.github.io/dusk-wallet-js/global.html#generateRandomMnemonic)
+
 ```js
 import { generateRandomMnemonic } from "../dist/wallet.js"; // import our library and the function
 
@@ -102,7 +103,7 @@ console.log(mnemonic); // "shadow believe property scissors enjoy camera..."
 
 ### Seed generation (Unlock the wallet)
 
-Ask for a **strong** passphrase/password then pass the string to the `getSeedFromMnemonic` function with the mnemonic string.
+Ask for a **strong** passphrase/password then pass the string to the [`getSeedFromMnemonic`](https://dusk-network.github.io/dusk-wallet-js/global.html#getSeedFromMnemonic) function with the mnemonic string.
 
 ```js
 import { getSeedFromMnemonic } from "../dist/wallet.js"; // import our library and the function
@@ -120,7 +121,7 @@ To restore an existing wallet with the mnemonic phrase input, perform basic sani
 
 Then take the sanitized input and ask for the password and just call the function you called for [seed generation](#seed-generation)
 
-# Creating the wallet instance
+# Creating the [`Wallet` instance](https://dusk-network.github.io/dusk-wallet-js/Wallet.html)
 
 To create the wallet instance, we need the `wasmExport` and the `seed`
 
