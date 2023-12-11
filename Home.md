@@ -160,9 +160,11 @@ console.log(psks); // ["4ZH3oyfTuMHyWD1Rp4e7QKp5yK6wLrWvxHneufAiYBAjvereFvfjtDvT
 
 Once you have a way to keep track of these keys, and want to calculate balance of those public spend keys or transfer/stake/unstake/withdraw with them then keep reading.
 
-# Balance
+# [`balance`](https://dusk-network.github.io/dusk-wallet-js/Wallet.html#getBalance)
 
 To calculate the balance of a public spend key, make sure you are synced first by calling `Wallet.sync()` then
+
+
 
 ```js
 let wallet = new Wallet(wasmExports, seed); // construct the wallet instance
@@ -170,12 +172,11 @@ let psk = wallet.getPsks()[0]; // get the first psk
 
 // sync the wallet with the notes
 await wallet.sync().then(() => {
-   await wallet.getBalance(psk, (balance) => {
-      console.log(balance); // 100000
-   ));
+   const bal = await wallet.getBalance(psk);
+   console.log(bal) // { maximum 10000, value: 10000 } 
 });
 ```
-# Transfer
+# [`transfer`](https://dusk-network.github.io/dusk-wallet-js/Wallet.html#transfer)
 
 To transfer dusk from one public spend key to another public spend key, you have to keep track of two public spend keys
 
@@ -196,7 +197,7 @@ await wallet.sync().then(() => {
 });
 ```
 
-# stake
+# [`stake`](https://dusk-network.github.io/dusk-wallet-js/Wallet.html#stake)
 
 Before staking, the user should have balance above 1000+ so you must transfer before
 
@@ -208,7 +209,7 @@ await wallet.sync().then(() => {
 });
 ```
 
-# stake-allow
+# [`stake-allow`](https://dusk-network.github.io/dusk-wallet-js/Wallet.html#stakeAllow)
 
 If you want a key to be allowed to be staked then before staking with the key, this transction needs to be executed
 
@@ -241,7 +242,7 @@ console.log(await wallet.stakeInfo(psks[2])); // { has_key: true, has_staked: fa
 if `has_key` is true and `has_staked` is false then they are allowed to stake but haven't staked yet
 if `has_key` is false then they are not allowed to stake
 
-# withdraw-reward
+# [`withdraw-reward`](https://dusk-network.github.io/dusk-wallet-js/Wallet.html#withdrawReward)
 
 ```js
 await wallet.sync().then(() => {
@@ -249,7 +250,7 @@ await wallet.sync().then(() => {
 });
 ```
 
-# Transaction history
+# [`Transaction history`](https://dusk-network.github.io/dusk-wallet-js/Wallet.html#history)
 
 To obtain transaction history for a given public spend key, call `wallet.history(psk[0])` 
 
