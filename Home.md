@@ -15,7 +15,7 @@ export default defineConfig({
     "process.env": {},
   },
 });
-
+```
 
 # Syncing
 
