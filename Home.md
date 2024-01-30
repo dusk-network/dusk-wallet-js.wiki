@@ -3,12 +3,6 @@ Welcome to the dusk-wallet-js wiki!
 This is a guide on how to use the wallet-js library. Read this and you will understand how to use this library and what it does.
 This project has the web assembly attached with it.
 
-```
-
-Import it like
-```js
-import { Wallet } from "@dusk-network/dusk-wallet-js";
-```
 
 Define env variables with a vite.config.ts file
 
